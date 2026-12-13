@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Giáng Sinh An Lành - LED Christmas Scene</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020510;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  /* Tiêu đề LED phát sáng phía trên */
+  .top-banner {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+    width: 95%;
+  }
+  .top-banner h1 {
+    font-family: 'Georgia', serif;
+    font-size: clamp(22px, 4vw, 44px);
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #fff6d6;
+    text-shadow:
+      0 0 8px #ff2a2a,
+      0 0 18px #ff8c00,
+      0 0 32px #ffd700,
+      0 0 55px #ff1e56;
+    animation: ledPulse 2.2s infinite alternate ease-in-out;
+  }
+  .top-banner .sub {
+    margin-top: 4px;
+    font-size: clamp(11px, 1.5vw, 15px);
+    letter-spacing: 4px;
+    color: #a5f3fc;
+    text-shadow: 0 0 10px #38bdf8, 0 0 22px #0284c7;
+    transition: opacity 0.4s;
+  }
+  @keyframes ledPulse {
+    0% {
+      text-shadow: 0 0 6px #ff2a2a, 0 0 14px #ff8c00, 0 0 24px #ffd700;
+      opacity: 0.92;
+    }
+    100% {
+      text-shadow: 0 0 14px #ff2a2a, 0 0 26px #ffae00, 0 0 46px #fff066, 0 0 70px #ff0044;
+      opacity: 1;
+    }
+  }
+
+
+
+  /* Nút điều khiển góc dưới bên phải (giữ nguyên đúng như link mẫu: ↻ Xem lại, 🎵 Nhạc: Tắt/Bật) */
+  .controls {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    display: flex;
+    gap: 10px;
+    z-index: 25;
+  }
+  .btn {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1.5px solid rgba(255, 215, 0, 0.55);
+    color: #fffbeb;
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 15px rgba(255, 196, 0, 0.25), inset 0 0 8px rgba(255, 255, 255, 0.08);
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover {
+    background: rgba(30, 41, 59, 0.94);
+    border-color: #fde047;
+    box-shadow: 0 0 22px rgba(253, 224, 71, 0.65);
+    transform: translateY(-2px);
+  }
+  .btn:active {
+    transform: translateY(0);
+  }
+
+  /* Màn chuyển cảnh mượt khi chui vào ống khói vào trong nhà */
+  .transition-veil {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, rgba(255, 215, 130, 0.25) 0%, #050814 85%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 30;
+    transition: opacity 0.65s ease;
+  }
+  .transition-veil.active {
+    opacity: 1;
+  }
+
+  /* Modal Thiệp Chúc Mừng (y hệt bố cục link mẫu: nút ×, tiêu đề merry christmas, icon 🎅 + lời chúc dài và sâu sắc hơn) */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(7px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+    padding: 16px;
+  }
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .card {
+    position: relative;
+    width: min(94vw, 510px);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: radial-gradient(circle at top, #231942 0%, #111827 65%, #090d16 100%);
+    border: 2px solid #fbbf24;
+    border-radius: 24px;
+    padding: 32px 26px 28px;
+    text-align: center;
+    color: #fff;
+    box-shadow:
+      0 0 38px rgba(251, 191, 36, 0.55),
+      0 0 85px rgba(239, 68, 68, 0.35),
+      inset 0 0 30px rgba(251, 191, 36, 0.16);
+    transform: scale(0.82) translateY(22px);
+    transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .modal-overlay.active .card {
+    transform: scale(1) translateY(0);
+  }
+  .card::-webkit-scrollbar {
+    width: 4px;
+  }
+  .card::-webkit-scrollbar-thumb {
+    background: rgba(251, 191, 36, 0.45);
+    border-radius: 4px;
+  }
+  .close-btn {
+    position: absolute;
+    top: 13px;
+    right: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #f8fafc;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s;
+    z-index: 5;
+  }
+  .close-btn:hover {
+    background: #ef4444;
+    border-color: #fca5a5;
+    transform: rotate(90deg);
+  }
+  .santa-icon {
+    font-size: 60px;
+    margin-bottom: 4px;
+    display: inline-block;
+    filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.85));
+    animation: bounceSanta 1.7s infinite ease-in-out;
+  }
+  @keyframes bounceSanta {
+    0%, 100% { transform: translateY(0) rotate(-5deg) scale(1); }
+    50% { transform: translateY(-9px) rotate(5deg) scale(1.06); }
+  }
+  .card h2 {
+    font-family: 'Georgia', serif;
+    font-size: 30px;
+    color: #fde047;
+    text-shadow: 0 0 14px rgba(250, 204, 21, 0.85), 0 0 28px rgba(255, 100, 0, 0.5);
+    margin-bottom: 14px;
+    letter-spacing: 1.5px;
+    text-transform: lowercase;
+  }
+  .wish-text {
+    font-size: 15.2px;
+    line-height: 1.78;
+    color: #f1f5f9;
+    margin-bottom: 16px;
+    text-align: justify;
+    text-align-last: center;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  }
+  .wish-text p {
+    margin-bottom: 11px;
+  }
+  .wish-highlight {
+    color: #fde047;
+    font-weight: 600;
+  }
+  .wish-sign {
+    margin-top: 8px;
+    font-style: italic;
+    color: #bae6fd;
+    font-size: 14.5px;
+  }
+  .card-divider {
+    height: 1px;
+    width: 78%;
+    margin: 12px auto 14px;
+    background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.65), transparent);
+  }
+  .wishes-tags {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: #fef08a;
+  }
+  .wishes-tags span {
+    background: rgba(251, 191, 36, 0.15);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    padding: 5px 12px;
+    border-radius: 999px;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.15);
+  }
+
+  @media (max-width: 600px) {
+
+    .controls {
+      bottom: 14px;
+      right: 50%;
+      transform: translateX(50%);
+    }
+    .card {
+      padding: 26px 18px 22px;
+    }
+    .wish-text {
+      font-size: 14.2px;
+      line-height: 1.68;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-banner">
+  <h1>MERRY CHRISTMAS</h1>
+  <div class="sub" id="subBanner">✨ ĐÊM GIÁNG SINH AN LÀNH ✨</div>
+</div>
+
+<canvas id="scene"></canvas>
+
+<div class="controls">
+  <button class="btn" id="replayBtn">↻ Xem lại</button>
+  <button class="btn" id="musicBtn">🎵 Nhạc: Tắt</button>
+</div>
+
+<div class="transition-veil" id="transitionVeil"></div>
+
+<!-- Modal Thiệp Chúc Mừng (y hệt phong cách link mẫu: ×, merry christmas, 🎅 + lời chúc dài, hay và sâu sắc) -->
+<div class="modal-overlay" id="greetingModal">
+  <div class="card">
+    <button class="close-btn" id="closeModal" title="Đóng">×</button>
+    <div class="santa-icon">🎅</div>
+    <h2>merry christmas</h2>
+    <div class="wish-text">
+      <p>
+        Khi những bông tuyết đầu mùa khẽ rơi và tiếng chuông ngân vang khắp phố phường, ông già Noel đã vượt qua bầu trời đêm đầy sao, thả món quà yêu thương qua ống khói nhỏ để gửi tới tận tay bạn! 🎄✨
+      </p>
+      <p>
+        Chúc bạn và gia đình một mùa <span class="wish-highlight">Giáng Sinh thật an lành, ấm áp và ngập tràn tiếng cười</span>. Mong rằng ánh sáng rực rỡ của đêm Noel sẽ xua tan mọi bộn bề, lo âu của năm cũ, thắp lên trong tim bạn niềm tin, hy vọng và những điều kỳ diệu ngọt ngào nhất.
+      </p>
+      <p>
+        Chúc cho mỗi ngày sắp tới của bạn đều <span class="wish-highlight">bình an, khỏe mạnh, công việc hanh thông, vạn sự như ý</span> và luôn được bao bọc bởi tình yêu thương trọn vẹn bên những người thân quý! 🎁❄️
+      </p>
+      <div class="wish-sign">— Gửi trọn yêu thương trong đêm Giáng Sinh diệu kỳ —</div>
+    </div>
+    <div class="card-divider"></div>
+    <div class="wishes-tags">
+      <span>🎄 Giáng Sinh An Lành</span>
+      <span>❄️ Ấm Áp Yêu Thương</span>
+      <span>✨ Vạn Sự Bình An</span>
+      <span>🎁 Hạnh Phúc Tràn Đầy</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+
+window.addEventListener('resize', () => {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  initScene();
+});
+
+// ==================== NHẠC GIÁNG SINH HỘP NHẠC / CHUÔNG LED GIỐNG LINK MẪU ====================
+// Giai điệu Jingle Bells + We Wish You A Merry Christmas + Silent Night với hợp âm đệm ấm áp
+let audioCtx = null;
+let isMusicPlaying = false;
+let musicTimer = null;
+let noteIndex = 0;
+
+// [nốt giai điệu Hz, nốt bass/hợp âm Hz, thời lượng ms]
+const christmasPlaylist = [
+  // Jingle Bells (Điệp khúc vui tươi, leng keng giống hộp nhạc Giáng Sinh)
+  [329.63, 130.81, 230], [329.63, 0, 230], [329.63, 164.81, 460],
+  [329.63, 130.81, 230], [329.63, 0, 230], [329.63, 164.81, 460],
+  [329.63, 130.81, 230], [392.00, 196.00, 230], [261.63, 130.81, 340], [293.66, 146.83, 130], [329.63, 164.81, 760],
+
+  [349.23, 174.61, 230], [349.23, 0, 230], [349.23, 174.61, 340], [349.23, 0, 130],
+  [349.23, 130.81, 230], [329.63, 0, 230], [329.63, 164.81, 230], [329.63, 0, 115], [329.63, 0, 115],
+  [329.63, 146.83, 230], [293.66, 0, 230], [293.66, 146.83, 230], [329.63, 0, 230], [293.66, 196.00, 460], [392.00, 196.00, 460],
+
+  [329.63, 130.81, 230], [329.63, 0, 230], [329.63, 164.81, 460],
+  [329.63, 130.81, 230], [329.63, 0, 230], [329.63, 164.81, 460],
+  [329.63, 130.81, 230], [392.00, 196.00, 230], [261.63, 130.81, 340], [293.66, 146.83, 130], [329.63, 164.81, 760],
+
+  [349.23, 174.61, 230], [349.23, 0, 230], [349.23, 174.61, 340], [349.23, 0, 130],
+  [349.23, 130.81, 230], [329.63, 0, 230], [329.63, 164.81, 230], [329.63, 0, 115], [329.63, 0, 115],
+  [392.00, 196.00, 230], [392.00, 0, 230], [349.23, 174.61, 230], [293.66, 146.83, 230], [261.63, 130.81, 900],
+  [0, 0, 280],
+
+  // We Wish You A Merry Christmas
+  [261.63, 130.81, 250], [349.23, 174.61, 250], [349.23, 0, 125], [392.00, 0, 125], [349.23, 0, 125], [329.63, 0, 125],
+  [293.66, 146.83, 250], [293.66, 0, 250], [293.66, 146.83, 250],
+  [392.00, 196.00, 250], [392.00, 0, 125], [440.00, 0, 125], [392.00, 0, 125], [349.23, 0, 125],
+  [329.63, 130.81, 250], [261.63, 0, 250], [261.63, 130.81, 250],
+  [440.00, 174.61, 250], [440.00, 0, 125], [493.88, 0, 125], [440.00, 0, 125], [392.00, 0, 125],
+  [349.23, 146.83, 250], [293.66, 0, 250], [261.63, 130.81, 125], [261.63, 0, 125],
+  [293.66, 146.83, 250], [392.00, 196.00, 250], [329.63, 164.81, 250], [349.23, 174.61, 820],
+  [0, 0, 350]
+];
+
+function playMusicBoxNote(melodyFreq, bassFreq, duration) {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+
+  if (melodyFreq > 0) {
+    // Tiếng chuông hộp nhạc trong trẻo (fundamental + octave + shimmer)
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(melodyFreq * 2, now); // Cao hơn 1 quãng tám cho tiếng hộp nhạc thanh thoát
+    osc2.frequency.setValueAtTime(melodyFreq * 4, now);
+
+    const osc2Gain = audioCtx.createGain();
+    osc2Gain.gain.setValueAtTime(0.18, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0005, now + duration / 1000 + 0.45);
+
+    osc1.connect(gain);
+    osc2.connect(osc2Gain);
+    osc2Gain.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration / 1000 + 0.5);
+    osc2.stop(now + duration / 1000 + 0.5);
+  }
+
+  if (bassFreq > 0) {
+    // Nốt đệm trầm ấm áp
+    const bassOsc = audioCtx.createOscillator();
+    const bassGain = audioCtx.createGain();
+    bassOsc.type = 'sine';
+    bassOsc.frequency.setValueAtTime(bassFreq, now);
+
+    bassGain.gain.setValueAtTime(0.001, now);
+    bassGain.gain.exponentialRampToValueAtTime(0.07, now + 0.03);
+    bassGain.gain.exponentialRampToValueAtTime(0.0005, now + duration / 1000 + 0.55);
+
+    bassOsc.connect(bassGain);
+    bassGain.connect(audioCtx.destination);
+
+    bassOsc.start(now);
+    bassOsc.stop(now + duration / 1000 + 0.6);
+  }
+}
+
+function scheduleNextNote() {
+  if (!isMusicPlaying) return;
+  const [mFreq, bFreq, dur] = christmasPlaylist[noteIndex];
+  playMusicBoxNote(mFreq, bFreq, dur);
+  noteIndex = (noteIndex + 1) % christmasPlaylist.length;
+  musicTimer = setTimeout(scheduleNextNote, dur * 1.04);
+}
+
+const musicBtn = document.getElementById('musicBtn');
+function startMusicIfNeeded() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  if (!isMusicPlaying) {
+    isMusicPlaying = true;
+    musicBtn.textContent = '🎵 Nhạc: Bật';
+    musicBtn.style.borderColor = '#4ade80';
+    scheduleNextNote();
+  }
+}
+
+musicBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  isMusicPlaying = !isMusicPlaying;
+  if (isMusicPlaying) {
+    musicBtn.textContent = '🎵 Nhạc: Bật';
+    musicBtn.style.borderColor = '#4ade80';
+    scheduleNextNote();
+  } else {
+    musicBtn.textContent = '🎵 Nhạc: Tắt';
+    musicBtn.style.borderColor = 'rgba(255, 215, 0, 0.55)';
+    clearTimeout(musicTimer);
+  }
+});
+
+// ==================== TRẠNG THÁI CẢNH & HIỆU ỨNG ====================
+// sceneMode: 'outdoor' (Cảnh ngoài trời: cây thông LED + ông già Noel thả quà vào ống khói)
+//         -> 'zooming' (Camera phóng to lao vào ống khói chuyển cảnh)
+//         -> 'indoor' (Cảnh bên trong ngôi nhà ấm cúng: lò sưởi lửa bập bùng, hộp quà rơi ra từ ống khói, cây thông trong nhà!)
+let sceneMode = 'outdoor';
+let time = 0;
+let buildProgress = 0;
+let zoomProgress = 0;
+let indoorTimer = 0;
+let modalAutoOpened = false;
+
+let stars = [];
+let shootingStars = [];
+let snowflakes = [];
+let treeLeds = [];
+let treeGarlands = [];
+let treeOrnaments = [];
+let risingSpirals = [];
+let groundRippleRings = [];
+let gifts = [];
+let houses = [];
+let pineTrees = [];
+let snowman = {};
+let lampPosts = [];
+let santaSleigh = {};
+let droppedGift = null; // Hộp quà ông già Noel thả rơi vào ống khói
+let indoorGift = null;  // Hộp quà rơi từ lò sưởi xuống thảm trong nhà
+let fireParticles = [];
+let fireworks = [];
+let mouseSparks = [];
+let floatingWishes = [];
+let groundHills = [];
+
+const LED_PALETTE = [
+  '#ff2a5f', '#ffd700', '#00f5d4', '#38bdf8',
+  '#a855f7', '#4ade80', '#fb923c', '#ffffff'
+];
+const FLOATING_WORDS = ['An Lành', 'Hạnh Phúc', 'Bình An', 'May Mắn', 'Ấm Áp', 'Noel Vui Vẻ'];
+
+function getTargetHouse() {
+  // Ngôi nhà gỗ ấm cúng bên trái là nơi ông già Noel thả quà vào ống khói
+  return houses[0];
+}
+
+function initScene() {
+  stars = [];
+  shootingStars = [];
+  snowflakes = [];
+  treeLeds = [];
+  treeGarlands = [];
+  treeOrnaments = [];
+  risingSpirals = [];
+  groundRippleRings = [];
+  gifts = [];
+  houses = [];
+  pineTrees = [];
+  lampPosts = [];
+  fireworks = [];
+  mouseSparks = [];
+  floatingWishes = [];
+  fireParticles = [];
+
+  const groundY = H * 0.83;
+
+  // 1. Bầu trời sao
+  const starCount = Math.floor((W * H) / 5800);
+  for (let i = 0; i < starCount; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * (groundY * 0.84),
+      r: Math.random() * 2.0 + 0.4,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.045 + 0.015,
+      color: Math.random() > 0.78 ? '#bae6fd' : (Math.random() > 0.48 ? '#fef08a' : '#ffffff')
+    });
+  }
+
+  // 2. Tuyết rơi 3 lớp
+  const snowCount = Math.min(260, Math.floor(W / 4.5));
+  for (let i = 0; i < snowCount; i++) {
+    const layer = i % 3;
+    snowflakes.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: layer === 0 ? Math.random() * 1.3 + 0.7 : (layer === 1 ? Math.random() * 2.3 + 1.5 : Math.random() * 3.5 + 2.4),
+      vy: layer === 0 ? Math.random() * 0.65 + 0.3 : (layer === 1 ? Math.random() * 1.15 + 0.75 : Math.random() * 1.8 + 1.15),
+      vx: (Math.random() - 0.5) * 0.65,
+      swing: Math.random() * Math.PI * 2,
+      swingSpeed: Math.random() * 0.025 + 0.01,
+      alpha: layer === 0 ? 0.45 : (layer === 1 ? 0.78 : 0.94),
+      isCrystal: layer === 2 && Math.random() > 0.6
+    });
+  }
+
+  // 3. Đồi tuyết
+  groundHills = [
+    { baseY: groundY - 28, amp: 24, freq: 0.0028, phase: 0.4, color: '#0f1d3a' },
+    { baseY: groundY - 12, amp: 18, freq: 0.0042, phase: 2.1, color: '#172a4f' },
+    { baseY: groundY + 4,  amp: 12, freq: 0.0055, phase: 4.0, color: '#dbeafe' }
+  ];
+
+  // 4. Rừng thông phụ
+  const sidePositions = [0.05, 0.27, 0.75, 0.87, 0.95];
+  sidePositions.forEach((ratio, idx) => {
+    pineTrees.push({
+      x: W * ratio,
+      y: groundY + (idx % 2 === 0 ? 4 : -5),
+      scale: 0.52 + (idx % 3) * 0.15,
+      ledOffset: idx * 1.3
+    });
+  });
+
+  // 5. Ngôi nhà chính bên trái (có ống khói lớn đón quà ông già Noel) & Nhà thờ nhỏ bên phải
+  const cabinW = Math.min(138, Math.max(96, W * 0.13));
+  const cabinH = Math.min(88, Math.max(66, H * 0.115));
+  houses = [
+    {
+      type: 'cabin',
+      x: W * 0.16,
+      y: groundY + 6,
+      w: cabinW,
+      h: cabinH,
+      chimneyOffsetX: cabinW * 0.24,
+      chimneyTopY: (groundY + 6) - cabinH - 30,
+      smoke: [],
+      chimneyGlow: 0
+    },
+    {
+      type: 'chapel',
+      x: W * 0.84,
+      y: groundY + 4,
+      w: Math.min(105, W * 0.1),
+      h: Math.min(92, H * 0.12),
+      chimneyOffsetX: 20,
+      chimneyTopY: (groundY + 4) - 92 - 22,
+      smoke: [],
+      chimneyGlow: 0
+    }
+  ];
+
+  // 6. Cột đèn đường
+  lampPosts = [
+    { x: W * 0.31, y: groundY + 8, h: Math.min(115, H * 0.15) },
+    { x: W * 0.70, y: groundY + 8, h: Math.min(115, H * 0.15) }
+  ];
+
+  // 7. Người tuyết
+  snowman = {
+    x: W * 0.63,
+    y: groundY + 12,
+    scale: Math.min(1.05, Math.max(0.7, W / 1200))
+  };
+
+  // 8. Cây thông LED trung tâm
+  const treeCenterX = W * 0.5;
+  const treeBaseY = groundY + 12;
+  const treeHeight = Math.min(H * 0.63, 510);
+  const treeMaxRadius = Math.min(W * 0.22, treeHeight * 0.44);
+
+  const totalSpiralPoints = 250;
+  for (let i = 0; i < totalSpiralPoints; i++) {
+    const t = i / totalSpiralPoints;
+    const y = treeBaseY - t * treeHeight;
+    const radius = treeMaxRadius * (1 - t * 0.94) * (1 + 0.06 * Math.sin(t * 28));
+    const angle1 = t * Math.PI * 11;
+    const angle2 = angle1 + Math.PI;
+
+    treeGarlands.push({
+      t, y, radius, angle: angle1,
+      color: LED_PALETTE[i % LED_PALETTE.length],
+      size: 2.7 + (1 - t) * 1.4,
+      phase: i * 0.25
+    });
+
+    if (i % 2 === 0) {
+      treeGarlands.push({
+        t, y, radius: radius * 0.96, angle: angle2,
+        color: '#ffd700',
+        size: 2.2 + (1 - t) * 0.9,
+        phase: i * 0.3 + 1.5
+      });
+    }
+  }
+
+  const leafCount = 350;
+  for (let i = 0; i < leafCount; i++) {
+    const t = Math.pow(Math.random(), 0.88);
+    const tierWave = 1 + 0.14 * Math.sin(t * Math.PI * 10);
+    const maxR = treeMaxRadius * (1 - t * 0.95) * tierWave;
+    const angle = Math.random() * Math.PI * 2;
+    const r = maxR * (0.25 + 0.75 * Math.sqrt(Math.random()));
+    const y = treeBaseY - t * treeHeight;
+
+    treeLeds.push({
+      t, y, r, angle,
+      color: Math.random() > 0.35 ? '#22c55e' : (Math.random() > 0.5 ? '#10b981' : '#86efac'),
+      ledColor: LED_PALETTE[Math.floor(Math.random() * LED_PALETTE.length)],
+      isAccent: Math.random() > 0.7,
+      size: Math.random() * 2.2 + 1.3,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  const ornamentCount = 36;
+  const ornamentColors = ['#ef4444', '#f59e0b', '#3b82f6', '#ec4899', '#eab308', '#14b8a6'];
+  for (let i = 0; i < ornamentCount; i++) {
+    const t = 0.08 + (i / ornamentCount) * 0.82;
+    const maxR = treeMaxRadius * (1 - t * 0.93) * 0.92;
+    const angle = i * 2.39996;
+    const y = treeBaseY - t * treeHeight;
+    treeOrnaments.push({
+      t, y, r: maxR, angle,
+      color: ornamentColors[i % ornamentColors.length],
+      size: 6.5 + (1 - t) * 3.5,
+      type: i % 5 === 0 ? 'bell' : (i % 4 === 0 ? 'candy' : 'bauble')
+    });
+  }
+
+  for (let i = 0; i < 42; i++) {
+    risingSpirals.push({
+      t: Math.random(),
+      speed: 0.003 + Math.random() * 0.0035,
+      angleOffset: Math.random() * Math.PI * 2,
+      color: i % 2 === 0 ? '#fde047' : '#38bdf8',
+      size: 1.8 + Math.random() * 1.8
+    });
+  }
+
+  const giftSpecs = [
+    { dx: -72, w: 36, h: 28, box: '#dc2626', ribbon: '#fde047' },
+    { dx: -38, w: 44, h: 36, box: '#2563eb', ribbon: '#f8fafc' },
+    { dx: 6,   w: 32, h: 25, box: '#16a34a', ribbon: '#facc15' },
+    { dx: 42,  w: 46, h: 34, box: '#9333ea', ribbon: '#fbcfe8' },
+    { dx: 78,  w: 30, h: 26, box: '#ea580c', ribbon: '#fef08a' }
+  ];
+  gifts = giftSpecs.map(g => ({
+    x: treeCenterX + g.dx,
+    y: treeBaseY + 10,
+    w: g.w,
+    h: g.h,
+    box: g.box,
+    ribbon: g.ribbon
+  }));
+
+  // 9. Xe trượt tuyết Ông Già Noel xuất phát từ bên phải bay sang trái để thả quà đúng ống khói ngôi nhà!
+  resetSantaFlight();
+}
+
+function resetSantaFlight() {
+  santaSleigh = {
+    x: W + 220,
+    y: H * 0.20,
+    speed: Math.max(5.8, W / 175),
+    dir: -1, // Bay từ phải sang trái hướng tới ngôi nhà nhanh & mượt
+    hasDropped: false,
+    trail: []
+  };
+  droppedGift = null;
+  indoorGift = null;
+}
+
+// ==================== VẼ CẢNH NGOÀI TRỜI (OUTDOOR) ====================
+
+function drawSkyAuroraAndShootingStars() {
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.85);
+  skyGrad.addColorStop(0, '#020617');
+  skyGrad.addColorStop(0.45, '#09122c');
+  skyGrad.addColorStop(0.8, '#132247');
+  skyGrad.addColorStop(1, '#1e3363');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Cực quang
+  ctx.save();
+  for (let layer = 0; layer < 3; layer++) {
+    ctx.beginPath();
+    const baseY = H * (0.14 + layer * 0.07);
+    ctx.moveTo(0, baseY);
+    for (let x = 0; x <= W; x += 25) {
+      const y = baseY +
+        Math.sin(x * 0.004 + time * 0.016 + layer * 2.1) * 30 +
+        Math.cos(x * 0.009 - time * 0.011) * 15;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, baseY + 105);
+    ctx.lineTo(0, baseY + 105);
+    ctx.closePath();
+
+    const auroraGrad = ctx.createLinearGradient(0, baseY - 25, 0, baseY + 100);
+    if (layer === 0) {
+      auroraGrad.addColorStop(0, 'rgba(16, 185, 129, 0)');
+      auroraGrad.addColorStop(0.45, 'rgba(52, 211, 153, 0.14)');
+      auroraGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    } else if (layer === 1) {
+      auroraGrad.addColorStop(0, 'rgba(168, 85, 247, 0)');
+      auroraGrad.addColorStop(0.5, 'rgba(139, 92, 246, 0.11)');
+      auroraGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+    } else {
+      auroraGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+      auroraGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.09)');
+      auroraGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    }
+    ctx.fillStyle = auroraGrad;
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Trăng tròn
+  const moonX = W * 0.85;
+  const moonY = H * 0.16;
+  const moonR = Math.min(34, W * 0.032);
+  const moonGlow = ctx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 4.8);
+  moonGlow.addColorStop(0, 'rgba(254, 249, 195, 0.6)');
+  moonGlow.addColorStop(0.4, 'rgba(253, 224, 71, 0.18)');
+  moonGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+  ctx.fillStyle = moonGlow;
+  ctx.beginPath();
+  ctx.arc(moonX, moonY, moonR * 4.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fefce8';
+  ctx.beginPath();
+  ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sao
+  stars.forEach(s => {
+    const twinkle = 0.45 + 0.55 * Math.sin(time * s.speed + s.phase);
+    ctx.save();
+    ctx.globalAlpha = twinkle;
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Sao băng
+  if (Math.random() < 0.015) {
+    shootingStars.push({
+      x: Math.random() * W * 0.8 + W * 0.1,
+      y: Math.random() * H * 0.25,
+      vx: -(6 + Math.random() * 5),
+      vy: 2.5 + Math.random() * 2.5,
+      life: 1
+    });
+  }
+  for (let i = shootingStars.length - 1; i >= 0; i--) {
+    const st = shootingStars[i];
+    st.x += st.vx;
+    st.y += st.vy;
+    st.life -= 0.022;
+    if (st.life <= 0) {
+      shootingStars.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
+    grad.addColorStop(0, `rgba(255, 255, 255, ${st.life})`);
+    grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(st.x, st.y);
+    ctx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawSantaAndChimneyDrop() {
+  const targetHouse = getTargetHouse();
+  const chimneyX = targetHouse.x + targetHouse.chimneyOffsetX;
+  const chimneyTopY = targetHouse.chimneyTopY;
+
+  santaSleigh.x += santaSleigh.speed * santaSleigh.dir;
+  const waveY = Math.sin(time * 0.035) * 12;
+  const sx = santaSleigh.x;
+  const sy = santaSleigh.y + waveY;
+
+  // Khi ông già Noel bay ngang qua đúng phía trên ống khói ngôi nhà -> Thả hộp quà phát sáng rơi thẳng vào ống khói!
+  if (!santaSleigh.hasDropped && sx <= chimneyX + 18) {
+    santaSleigh.hasDropped = true;
+    droppedGift = {
+      x: chimneyX,
+      y: sy + 14,
+      targetY: chimneyTopY + 12,
+      vy: 1.8,
+      rot: 0,
+      sparkles: []
+    };
+    // Bắn pháo hoa nhỏ chúc mừng khoảnh khắc thả quà
+    launchFirework(chimneyX, sy - 15);
+  }
+
+  if (sx < -340) {
+    santaSleigh.x = W + 260;
+    santaSleigh.hasDropped = false;
+    santaSleigh.trail = [];
+  }
+
+  // Bụi phép thuật phía sau xe
+  if (Math.random() > 0.2) {
+    santaSleigh.trail.push({
+      x: sx + 25,
+      y: sy + 8 + (Math.random() - 0.5) * 14,
+      vx: Math.random() * 1.2 + 0.3,
+      vy: (Math.random() - 0.5) * 0.6,
+      life: 1,
+      color: Math.random() > 0.4 ? '#fde047' : '#38bdf8'
+    });
+  }
+  for (let i = santaSleigh.trail.length - 1; i >= 0; i--) {
+    const p = santaSleigh.trail[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= 0.018;
+    if (p.life <= 0) {
+      santaSleigh.trail.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.life * 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Vẽ xe trượt tuyết & tuần lộc chân thật hơn (lật ngang hướng sang trái)
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.scale(-1, 1.06);
+
+  // Dây cương nối từ xe tới từng tuần lộc
+  ctx.strokeStyle = 'rgba(254, 240, 138, 0.82)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(22, 3);
+  ctx.lineTo(138, -2);
+  ctx.stroke();
+
+  for (let r = 0; r < 3; r++) {
+    const rx = 56 + r * 40;
+    const ry = Math.sin(time * 0.16 + r * 1.25) * 4.5;
+    ctx.save();
+    ctx.translate(rx, ry);
+
+    // Bóng nhẹ dưới bụng tuần lộc
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 13, 9, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Thân & cổ tuần lộc lông nâu ấm áp có gradient
+    const deerGrad = ctx.createLinearGradient(0, -10, 0, 8);
+    deerGrad.addColorStop(0, '#a16207');
+    deerGrad.addColorStop(1, '#5c2d0c');
+    ctx.fillStyle = deerGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 12, 6, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cổ & đầu tuần lộc
+    ctx.beginPath();
+    ctx.ellipse(8, -2, 5, 7, 0.45, 0, Math.PI * 2);
+    ctx.ellipse(12, -7, 5.5, 4.2, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Đuôi trắng nhỏ
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.arc(-12, 0, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4 chân chuyển động nhịp nhàng theo sải chạy
+    const legA = Math.sin(time * 0.28 + r * 1.1) * 6;
+    const legB = Math.cos(time * 0.28 + r * 1.1) * 6;
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-7, 6);
+    ctx.lineTo(-10 - legA, 13);
+    ctx.moveTo(-4, 6);
+    ctx.lineTo(-2 + legB, 13);
+    ctx.moveTo(6, 6);
+    ctx.lineTo(4 - legB, 13);
+    ctx.moveTo(9, 6);
+    ctx.lineTo(12 + legA, 13);
+    ctx.stroke();
+
+    // Gạc tuần lộc phân nhánh chân thật
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(9, -10);
+    ctx.lineTo(7, -18);
+    ctx.lineTo(4, -21);
+    ctx.moveTo(7, -15);
+    ctx.lineTo(11, -18);
+    ctx.moveTo(11, -10);
+    ctx.lineTo(12, -17);
+    ctx.lineTo(15, -20);
+    ctx.stroke();
+
+    // Mắt tuần lộc
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(13, -8, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rudolph mũi đỏ phát sáng rực rỡ
+    if (r === 2) {
+      ctx.fillStyle = '#ff1e42';
+      ctx.shadowColor = '#ff2a5f';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(17.5, -6.5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Thanh trượt tuyết cong vàng kim có ánh sáng
+  ctx.strokeStyle = '#facc15';
+  ctx.shadowColor = '#f59e0b';
+  ctx.shadowBlur = 8;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(-28, 14);
+  ctx.lineTo(24, 14);
+  ctx.quadraticCurveTo(33, 14, 31, 6);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Thân xe trượt tuyết đỏ nhung viền vàng
+  const sleighGrad = ctx.createLinearGradient(0, -6, 0, 12);
+  sleighGrad.addColorStop(0, '#ef4444');
+  sleighGrad.addColorStop(1, '#7f1d1d');
+  ctx.fillStyle = sleighGrad;
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-24, 12);
+  ctx.lineTo(-29, -4);
+  ctx.quadraticCurveTo(-8, 4, 20, -1);
+  ctx.lineTo(24, 12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Túi quà xanh lục & đỏ chất đầy phía sau xe
+  ctx.fillStyle = '#15803d';
+  ctx.beginPath();
+  ctx.arc(-17, -4, 8.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Ông già Noel ngồi trên xe (áo đỏ, viền lông trắng, râu trắng xồm, mũ Noel có quả bông trắng)
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.ellipse(-2, -3, 8.5, 7.5, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Thắt lưng đen khóa vàng
+  ctx.strokeStyle = '#111827';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-9, -2);
+  ctx.lineTo(5, -3);
+  ctx.stroke();
+
+  // Khuôn mặt ấm áp
+  ctx.fillStyle = '#fed7aa';
+  ctx.beginPath();
+  ctx.arc(1, -13, 4.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Bộ râu trắng dày đặc trưng
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(3.2, -10.5, 4.3, 0, Math.PI * 2);
+  ctx.arc(0.5, -9.8, 3.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mũ Noel có viền lông trắng & quả bông
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.moveTo(-4, -15.5);
+  ctx.lineTo(5, -15.5);
+  ctx.lineTo(-6, -24);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.roundRect(-4.5, -17, 10, 3, 1.5);
+  ctx.arc(-6.5, -24, 2.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  // Vẽ hộp quà cao cấp phát sáng đang rơi từ xe trượt tuyết thẳng vào miệng ống khói!
+  if (droppedGift) {
+    droppedGift.vy += 0.22;
+    droppedGift.y += droppedGift.vy;
+    droppedGift.rot += 0.09;
+
+    droppedGift.sparkles.push({
+      x: droppedGift.x + (Math.random() - 0.5) * 16,
+      y: droppedGift.y,
+      life: 1,
+      color: Math.random() > 0.45 ? '#fde047' : '#ff2a5f'
+    });
+
+    for (let i = droppedGift.sparkles.length - 1; i >= 0; i--) {
+      const sp = droppedGift.sparkles[i];
+      sp.life -= 0.04;
+      if (sp.life <= 0) {
+        droppedGift.sparkles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = sp.life;
+      ctx.fillStyle = sp.color;
+      ctx.shadowColor = sp.color;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.life * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(droppedGift.x, droppedGift.y);
+    ctx.rotate(droppedGift.rot);
+    ctx.shadowColor = '#fde047';
+    ctx.shadowBlur = 22;
+
+    // Hào quang vàng kim quanh hộp quà
+    const aura = ctx.createRadialGradient(0, 0, 3, 0, 0, 24);
+    aura.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+    aura.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Thân hộp đỏ ruby sang trọng
+    const boxGrad = ctx.createLinearGradient(-13, -12, 13, 13);
+    boxGrad.addColorStop(0, '#f43f5e');
+    boxGrad.addColorStop(1, '#991b1b');
+    ctx.fillStyle = boxGrad;
+    ctx.beginPath();
+    ctx.roundRect(-12, -10, 24, 22, 3);
+    ctx.fill();
+
+    // Nắp hộp nổi có ánh kim
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath();
+    ctx.roundRect(-14, -14, 28, 6, 2.5);
+    ctx.fill();
+
+    // Dải ruy băng vàng kim óng ánh
+    const ribGrad = ctx.createLinearGradient(0, -14, 0, 12);
+    ribGrad.addColorStop(0, '#fef08a');
+    ribGrad.addColorStop(1, '#eab308');
+    ctx.fillStyle = ribGrad;
+    ctx.fillRect(-3, -14, 6, 26);
+    ctx.fillRect(-12, -3, 24, 5);
+
+    // Nơ bướm lụa trên nắp
+    ctx.beginPath();
+    ctx.ellipse(-5.5, -17, 5.5, 3, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(5.5, -17, 5.5, 3, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, -16.5, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Khi hộp quà lọt vào miệng ống khói -> Phát sáng ống khói & bắt đầu chuyển cảnh chui vào trong nhà!
+    if (droppedGift.y >= droppedGift.targetY) {
+      droppedGift = null;
+      targetHouse.chimneyGlow = 1;
+      triggerTransitionToIndoor();
+    }
+  }
+}
+
+function triggerTransitionToIndoor() {
+  if (sceneMode !== 'outdoor') return;
+  sceneMode = 'zooming';
+  zoomProgress = 0;
+  document.getElementById('subBanner').textContent = '🎁 MÓN QUÀ ĐANG RƠI QUA ỐNG KHÓI VÀO NHÀ... 🎁';
+}
+
+function drawGroundAndRipples() {
+  const groundY = H * 0.83;
+
+  groundHills.forEach((hill, idx) => {
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 20) {
+      const y = hill.baseY + Math.sin(x * hill.freq + hill.phase) * hill.amp;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+
+    if (idx === groundHills.length - 1) {
+      const snowGrad = ctx.createLinearGradient(0, hill.baseY - 15, 0, H);
+      snowGrad.addColorStop(0, '#e0f2fe');
+      snowGrad.addColorStop(0.35, '#bae6fd');
+      snowGrad.addColorStop(1, '#7dd3fc');
+      ctx.fillStyle = snowGrad;
+    } else {
+      ctx.fillStyle = hill.color;
+    }
+    ctx.fill();
+  });
+
+  const treeCenterX = W * 0.5;
+  const floorGlow = ctx.createRadialGradient(
+    treeCenterX, groundY + 14, 15,
+    treeCenterX, groundY + 14, Math.min(360, W * 0.38)
+  );
+  floorGlow.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+  floorGlow.addColorStop(0.45, 'rgba(56, 189, 248, 0.18)');
+  floorGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+  ctx.fillStyle = floorGlow;
+  ctx.beginPath();
+  ctx.ellipse(treeCenterX, groundY + 18, Math.min(360, W * 0.38), 48, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (time % 55 === 0) {
+    groundRippleRings.push({ r: 20, alpha: 0.85, color: LED_PALETTE[Math.floor(Math.random() * LED_PALETTE.length)] });
+  }
+  for (let i = groundRippleRings.length - 1; i >= 0; i--) {
+    const ring = groundRippleRings[i];
+    ring.r += 1.6;
+    ring.alpha -= 0.008;
+    if (ring.alpha <= 0) {
+      groundRippleRings.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = ring.alpha;
+    ctx.strokeStyle = ring.color;
+    ctx.shadowColor = ring.color;
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(treeCenterX, groundY + 15, ring.r, ring.r * 0.16, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawSidePineTree(tree) {
+  ctx.save();
+  ctx.translate(tree.x, tree.y);
+  ctx.scale(tree.scale, tree.scale);
+
+  ctx.fillStyle = '#3e2723';
+  ctx.fillRect(-7, -22, 14, 24);
+
+  const tiers = [
+    { y: -20, w: 46, h: 48 },
+    { y: -52, w: 36, h: 44 },
+    { y: -82, w: 25, h: 38 }
+  ];
+
+  tiers.forEach((tier, i) => {
+    ctx.fillStyle = '#064e3b';
+    ctx.beginPath();
+    ctx.moveTo(0, tier.y - tier.h);
+    ctx.lineTo(-tier.w, tier.y);
+    ctx.lineTo(tier.w, tier.y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#e0f2fe';
+    ctx.beginPath();
+    ctx.moveTo(0, tier.y - tier.h);
+    ctx.lineTo(-tier.w * 0.48, tier.y - tier.h * 0.48);
+    ctx.quadraticCurveTo(0, tier.y - tier.h * 0.35, tier.w * 0.48, tier.y - tier.h * 0.48);
+    ctx.closePath();
+    ctx.fill();
+
+    const ledColor = LED_PALETTE[(i + Math.floor(time * 0.04 + tree.ledOffset)) % LED_PALETTE.length];
+    ctx.fillStyle = ledColor;
+    ctx.shadowColor = ledColor;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(-tier.w * 0.4, tier.y - 6, 2.5, 0, Math.PI * 2);
+    ctx.arc(tier.w * 0.4, tier.y - 10, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  ctx.restore();
+}
+
+function drawHouses() {
+  houses.forEach(h => {
+    ctx.save();
+    ctx.translate(h.x, h.y);
+
+    // Khói bay lên từ ống khói
+    if (Math.random() > 0.72) {
+      h.smoke.push({
+        x: h.chimneyOffsetX,
+        y: -h.h - 28,
+        r: 4 + Math.random() * 3,
+        vx: 0.3 + Math.random() * 0.4,
+        vy: -0.6 - Math.random() * 0.4,
+        alpha: 0.55
+      });
+    }
+    for (let i = h.smoke.length - 1; i >= 0; i--) {
+      const s = h.smoke[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.r += 0.09;
+      s.alpha -= 0.007;
+      if (s.alpha <= 0) {
+        h.smoke.splice(i, 1);
+        continue;
+      }
+      ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ống khói gạch đỏ (có miệng rộng khi là ngôi nhà đón quà)
+    const chimW = h.type === 'cabin' ? 18 : 13;
+    const chimH = h.type === 'cabin' ? 28 : 22;
+    ctx.fillStyle = '#991b1b';
+    ctx.fillRect(h.chimneyOffsetX - chimW / 2, -h.h - chimH, chimW, chimH);
+    // Viền miệng ống khói phủ tuyết
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(h.chimneyOffsetX - chimW / 2 - 2, -h.h - chimH - 3, chimW + 4, 4);
+
+    // Hào quang phát sáng trên miệng ống khói khi quà rơi vào
+    if (h.chimneyGlow > 0) {
+      const cg = ctx.createRadialGradient(h.chimneyOffsetX, -h.h - chimH, 2, h.chimneyOffsetX, -h.h - chimH, 42);
+      cg.addColorStop(0, `rgba(253, 224, 71, ${h.chimneyGlow})`);
+      cg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(h.chimneyOffsetX, -h.h - chimH, 42, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Tường nhà
+    ctx.fillStyle = h.type === 'cabin' ? '#451a03' : '#312e81';
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-h.w / 2, -h.h, h.w, h.h);
+    ctx.strokeRect(-h.w / 2, -h.h, h.w, h.h);
+
+    // Mái nhà
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.moveTo(-h.w * 0.62, -h.h + 2);
+    ctx.lineTo(0, -h.h - h.h * 0.55);
+    ctx.lineTo(h.w * 0.62, -h.h + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tuyết trên mái
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-h.w * 0.62, -h.h + 2);
+    ctx.lineTo(0, -h.h - h.h * 0.55);
+    ctx.lineTo(h.w * 0.62, -h.h + 2);
+    ctx.stroke();
+
+    // Đèn LED viền mái
+    const roofLights = 9;
+    for (let i = 0; i <= roofLights; i++) {
+      const ratio = i / roofLights;
+      const lx = -h.w * 0.58 + ratio * (h.w * 1.16);
+      const ly = -h.h + 5 + Math.sin(ratio * Math.PI) * 4;
+      const c = LED_PALETTE[(i + Math.floor(time * 0.06)) % LED_PALETTE.length];
+      ctx.fillStyle = c;
+      ctx.shadowColor = c;
+      ctx.shadowBlur = 9;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+
+    // Cửa sổ sáng ấm
+    const winW = h.w * 0.22;
+    const winH = h.h * 0.28;
+    [-h.w * 0.24, h.w * 0.24].forEach(wx => {
+      ctx.fillStyle = '#fef08a';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 16;
+      ctx.fillRect(wx - winW / 2, -h.h * 0.62, winW, winH);
+      ctx.shadowBlur = 0;
+
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(wx, -h.h * 0.62);
+      ctx.lineTo(wx, -h.h * 0.62 + winH);
+      ctx.moveTo(wx - winW / 2, -h.h * 0.62 + winH / 2);
+      ctx.lineTo(wx + winW / 2, -h.h * 0.62 + winH / 2);
+      ctx.stroke();
+    });
+
+    // Cửa chính & vòng nguyệt quế
+    const doorW = h.w * 0.22;
+    const doorH = h.h * 0.42;
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(-doorW / 2, -doorH, doorW, doorH);
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, -doorH * 0.58, 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(0, -doorH * 0.58 + 5, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  });
+}
+
+function drawLampPosts() {
+  lampPosts.forEach(lp => {
+    ctx.save();
+    ctx.translate(lp.x, lp.y);
+
+    const glow = ctx.createRadialGradient(0, -lp.h, 4, 0, -lp.h, 75);
+    glow.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
+    glow.addColorStop(0.4, 'rgba(251, 191, 36, 0.22)');
+    glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -lp.h, 75, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -lp.h);
+    ctx.stroke();
+
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-10, -lp.h + 16);
+    ctx.lineTo(10, -lp.h + 16);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fef9c3';
+    ctx.shadowColor = '#facc15';
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.moveTo(-7, -lp.h + 6);
+    ctx.lineTo(7, -lp.h + 6);
+    ctx.lineTo(9, -lp.h - 8);
+    ctx.lineTo(-9, -lp.h - 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.moveTo(-12, -lp.h - 8);
+    ctx.lineTo(0, -lp.h - 16);
+    ctx.lineTo(12, -lp.h - 8);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  });
+}
+
+function drawSnowman() {
+  ctx.save();
+  ctx.translate(snowman.x, snowman.y);
+  ctx.scale(snowman.scale, snowman.scale);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(0, -22, 24, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, -54, 18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, -80, 13, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.roundRect(-14, -69, 28, 7, 3);
+  ctx.fill();
+  ctx.fillRect(6, -66, 6, 18);
+
+  ctx.fillStyle = '#0f172a';
+  [-58, -48, -38].forEach(by => {
+    ctx.beginPath();
+    ctx.arc(0, by, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.beginPath();
+  ctx.arc(-4.5, -83, 1.8, 0, Math.PI * 2);
+  ctx.arc(4.5, -83, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#f97316';
+  ctx.beginPath();
+  ctx.moveTo(0, -80);
+  ctx.lineTo(13, -78);
+  ctx.lineTo(0, -76);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(-16, -93, 32, 3.5);
+  ctx.fillRect(-10, -110, 20, 17);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(-10, -97, 20, 3.5);
+
+  const wave = Math.sin(time * 0.06) * 0.15;
+  ctx.strokeStyle = '#78350f';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-16, -54);
+  ctx.lineTo(-34, -64 + wave * 20);
+  ctx.moveTo(16, -54);
+  ctx.lineTo(34, -66 - wave * 20);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawGifts() {
+  gifts.forEach(g => {
+    ctx.save();
+    ctx.translate(g.x, g.y);
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, g.w * 0.58, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = g.box;
+    ctx.fillRect(-g.w / 2, -g.h, g.w, g.h);
+    ctx.fillRect(-g.w / 2 - 2, -g.h - 4, g.w + 4, 6);
+
+    ctx.fillStyle = g.ribbon;
+    ctx.fillRect(-3.5, -g.h - 4, 7, g.h + 4);
+    ctx.fillRect(-g.w / 2, -g.h * 0.52, g.w, 6);
+
+    ctx.beginPath();
+    ctx.ellipse(-6, -g.h - 7, 6, 3.5, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(6, -g.h - 7, 6, 3.5, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  });
+}
+
+function drawMainLedChristmasTree() {
+  const treeCenterX = W * 0.5;
+  const groundY = H * 0.83;
+  const treeBaseY = groundY + 12;
+  const treeHeight = Math.min(H * 0.63, 510);
+  const treeMaxRadius = Math.min(W * 0.22, treeHeight * 0.44);
+
+  if (buildProgress < 1) {
+    buildProgress = Math.min(1, buildProgress + 0.012);
+  }
+
+  const treeAura = ctx.createRadialGradient(
+    treeCenterX, treeBaseY - treeHeight * 0.5, 10,
+    treeCenterX, treeBaseY - treeHeight * 0.5, treeMaxRadius * 1.45
+  );
+  treeAura.addColorStop(0, 'rgba(34, 197, 94, 0.16)');
+  treeAura.addColorStop(0.5, 'rgba(250, 204, 21, 0.08)');
+  treeAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = treeAura;
+  ctx.beginPath();
+  ctx.arc(treeCenterX, treeBaseY - treeHeight * 0.5, treeMaxRadius * 1.45, 0, Math.PI * 2);
+  ctx.fill();
+
+  const trunkW = 34;
+  const trunkH = 38;
+  const trunkGrad = ctx.createLinearGradient(treeCenterX - trunkW / 2, 0, treeCenterX + trunkW / 2, 0);
+  trunkGrad.addColorStop(0, '#291509');
+  trunkGrad.addColorStop(0.5, '#5c3317');
+  trunkGrad.addColorStop(1, '#291509');
+  ctx.fillStyle = trunkGrad;
+  ctx.fillRect(treeCenterX - trunkW / 2, treeBaseY - 8, trunkW, trunkH);
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(253, 224, 71, 0.6)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(treeCenterX, treeBaseY + 14, Math.min(155, W * 0.16), 22, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  const rotationSpeed = time * 0.015;
+  const renderItems = [];
+
+  treeLeds.forEach(p => {
+    if (p.t > buildProgress) return;
+    const rotAngle = p.angle + rotationSpeed * 0.45;
+    const x = treeCenterX + Math.cos(rotAngle) * p.r;
+    const z = Math.sin(rotAngle) * p.r;
+    const y = p.y + z * 0.14;
+    renderItems.push({
+      type: 'leaf', x, y, z,
+      color: p.isAccent ? p.ledColor : p.color,
+      isAccent: p.isAccent, size: p.size, phase: p.phase
+    });
+  });
+
+  treeGarlands.forEach(g => {
+    if (g.t > buildProgress) return;
+    const rotAngle = g.angle + rotationSpeed;
+    const x = treeCenterX + Math.cos(rotAngle) * g.radius;
+    const z = Math.sin(rotAngle) * g.radius;
+    const y = g.y + z * 0.15;
+    renderItems.push({
+      type: 'garland', x, y, z,
+      color: g.color, size: g.size, phase: g.phase
+    });
+  });
+
+  treeOrnaments.forEach(o => {
+    if (o.t > buildProgress) return;
+    const rotAngle = o.angle + rotationSpeed * 0.7;
+    const x = treeCenterX + Math.cos(rotAngle) * o.r;
+    const z = Math.sin(rotAngle) * o.r;
+    const y = o.y + z * 0.15;
+    renderItems.push({
+      type: o.type, x, y, z,
+      color: o.color, size: o.size
+    });
+  });
+
+  renderItems.sort((a, b) => a.z - b.z);
+
+  renderItems.forEach(item => {
+    const depthScale = 0.75 + (item.z + 200) / 400 * 0.45;
+    const alpha = item.z < 0 ? 0.55 : 1;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.25, Math.min(1, alpha));
+
+    if (item.type === 'leaf') {
+      const blink = item.isAccent ? (0.5 + 0.5 * Math.sin(time * 0.11 + item.phase)) : 0.85;
+      ctx.globalAlpha *= blink;
+      ctx.fillStyle = item.color;
+      if (item.isAccent && item.z > -20) {
+        ctx.shadowColor = item.color;
+        ctx.shadowBlur = 11;
+      }
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, item.size * depthScale, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (item.type === 'garland') {
+      const pulse = 0.7 + 0.3 * Math.sin(time * 0.13 - item.phase);
+      const radius = item.size * depthScale * (0.9 + pulse * 0.35);
+      ctx.fillStyle = item.color;
+      ctx.shadowColor = item.color;
+      ctx.shadowBlur = item.z > 0 ? 17 : 6;
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (item.z > 10) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(item.x, item.y, radius * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (item.type === 'bauble') {
+      const r = item.size * depthScale;
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(item.x, item.y - r - 4);
+      ctx.lineTo(item.x, item.y - r);
+      ctx.stroke();
+
+      const grad = ctx.createRadialGradient(item.x - r * 0.3, item.y - r * 0.3, r * 0.1, item.x, item.y, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.3, item.color);
+      grad.addColorStop(1, '#090d16');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (item.type === 'bell') {
+      const r = item.size * depthScale;
+      ctx.fillStyle = '#fbbf24';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.moveTo(item.x, item.y - r);
+      ctx.quadraticCurveTo(item.x + r, item.y - r * 0.2, item.x + r * 1.1, item.y + r * 0.7);
+      ctx.lineTo(item.x - r * 1.1, item.y + r * 0.7);
+      ctx.quadraticCurveTo(item.x - r, item.y - r * 0.2, item.x, item.y - r);
+      ctx.fill();
+    } else if (item.type === 'candy') {
+      const r = item.size * depthScale;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(item.x, item.y - r * 0.4, r * 0.45, Math.PI, 0);
+      ctx.lineTo(item.x + r * 0.45, item.y + r * 0.9);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ef4444';
+      ctx.setLineDash([3, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.restore();
+  });
+
+  risingSpirals.forEach(sp => {
+    sp.t += sp.speed;
+    if (sp.t > 1) sp.t = 0;
+    if (sp.t > buildProgress) return;
+
+    const r = treeMaxRadius * (1 - sp.t * 0.92) * 1.08;
+    const angle = sp.t * Math.PI * 8 + sp.angleOffset + time * 0.02;
+    const sx = treeCenterX + Math.cos(angle) * r;
+    const sy = treeBaseY - sp.t * treeHeight;
+
+    ctx.save();
+    ctx.globalAlpha = Math.sin(sp.t * Math.PI);
+    ctx.fillStyle = sp.color;
+    ctx.shadowColor = sp.color;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(sx, sy, sp.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  if (buildProgress > 0.92) {
+    const starAlpha = (buildProgress - 0.92) / 0.08;
+    const starX = treeCenterX;
+    const starY = treeBaseY - treeHeight - 14;
+    const starPulse = 1 + 0.14 * Math.sin(time * 0.08);
+
+    ctx.save();
+    ctx.globalAlpha = starAlpha;
+    ctx.translate(starX, starY);
+
+    const starGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, 74 * starPulse);
+    starGlow.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+    starGlow.addColorStop(0.25, 'rgba(253, 224, 71, 0.8)');
+    starGlow.addColorStop(0.6, 'rgba(251, 146, 60, 0.28)');
+    starGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx.fillStyle = starGlow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 74 * starPulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 32 * starPulse, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(254, 249, 195, 0.9)';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(-46 * starPulse, 0);
+    ctx.lineTo(46 * starPulse, 0);
+    ctx.moveTo(0, -46 * starPulse);
+    ctx.lineTo(0, 46 * starPulse);
+    ctx.stroke();
+
+    ctx.rotate(Math.sin(time * 0.03) * 0.08);
+    ctx.fillStyle = '#fef08a';
+    ctx.shadowColor = '#facc15';
+    ctx.shadowBlur = 26;
+    ctx.beginPath();
+    const spikes = 5;
+    const outerR = 23 * starPulse;
+    const innerR = 10 * starPulse;
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i * Math.PI) / spikes - Math.PI / 2;
+      const sx = Math.cos(a) * r;
+      const sy = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+// ==================== VẼ CẢNH BÊN TRONG NGÔI NHÀ ẤM CÚNG (INDOOR) ====================
+function enterIndoorScene() {
+  sceneMode = 'indoor';
+  indoorTimer = 0;
+  document.getElementById('subBanner').textContent = '🏠 BÊN TRONG NGÔI NHÀ GIÁNG SINH ẤM ÁP 🎄';
+
+  // Khởi tạo hộp quà rơi từ ống khói lò sưởi xuống tấm thảm đỏ giữa phòng
+  const floorY = H * 0.82;
+  const fireplaceX = W * 0.28;
+  indoorGift = {
+    x: fireplaceX,
+    y: floorY - 120,
+    targetY: floorY + 12,
+    vy: 2.2,
+    bounceCount: 0,
+    scale: 1,
+    glow: 1
+  };
+}
+
+function drawIndoorChristmasRoom() {
+  indoorTimer++;
+  const floorY = H * 0.82;
+
+  // 1. Tường gỗ ấm cúng bên trong nhà
+  const wallGrad = ctx.createLinearGradient(0, 0, 0, floorY);
+  wallGrad.addColorStop(0, '#1e100a');
+  wallGrad.addColorStop(0.5, '#3b1d11');
+  wallGrad.addColorStop(1, '#261209');
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(0, 0, W, floorY);
+
+  // Các thanh ván gỗ dọc tường tạo chiều sâu
+  ctx.strokeStyle = 'rgba(15, 7, 3, 0.45)';
+  ctx.lineWidth = 2;
+  for (let x = 0; x < W; x += 65) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, floorY);
+    ctx.stroke();
+  }
+
+  // 2. Sàn gỗ & Thảm đỏ viền vàng ấm áp
+  const floorGrad = ctx.createLinearGradient(0, floorY, 0, H);
+  floorGrad.addColorStop(0, '#451a03');
+  floorGrad.addColorStop(1, '#1c0a00');
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, floorY, W, H - floorY);
+
+  // Thảm nhung đỏ hình bầu dục ở trung tâm phòng
+  ctx.save();
+  ctx.fillStyle = '#7f1d1d';
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(W * 0.5, floorY + (H - floorY) * 0.48, Math.min(360, W * 0.42), (H - floorY) * 0.36, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // 3. Cửa sổ lớn nhìn ra bầu trời đêm tuyết rơi & ông già Noel ngoài trời
+  const winX = W * 0.52;
+  const winY = H * 0.25;
+  const winW = Math.min(180, W * 0.24);
+  const winH = Math.min(150, H * 0.22);
+
+  ctx.save();
+  ctx.fillStyle = '#071126';
+  ctx.fillRect(winX - winW / 2, winY, winW, winH);
+  // Tuyết rơi ngoài cửa sổ
+  ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 18; i++) {
+    const sx = winX - winW / 2 + ((i * 37 + time * 0.6) % winW);
+    const sy = winY + ((i * 29 + time * 1.1) % winH);
+    ctx.beginPath();
+    ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Khung cửa sổ gỗ
+  ctx.strokeStyle = '#78350f';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(winX - winW / 2, winY, winW, winH);
+  ctx.beginPath();
+  ctx.moveTo(winX, winY);
+  ctx.lineTo(winX, winY + winH);
+  ctx.moveTo(winX - winW / 2, winY + winH / 2);
+  ctx.lineTo(winX + winW / 2, winY + winH / 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Lò sưởi gạch ấm cúng bên trái (nơi ống khói thông xuống!)
+  const fpX = W * 0.26;
+  const fpW = Math.min(210, W * 0.32);
+  const fpH = Math.min(215, H * 0.34);
+
+  // Ánh lửa hắt ra cả căn phòng
+  const fireGlow = ctx.createRadialGradient(fpX, floorY - 45, 15, fpX, floorY - 45, fpW * 1.9);
+  fireGlow.addColorStop(0, 'rgba(251, 146, 60, 0.42)');
+  fireGlow.addColorStop(0.5, 'rgba(239, 68, 68, 0.14)');
+  fireGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = fireGlow;
+  ctx.beginPath();
+  ctx.arc(fpX, floorY - 45, fpW * 1.9, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ống khói nối lên trần nhà
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(fpX - fpW * 0.32, 0, fpW * 0.64, floorY - fpH);
+
+  // Thân lò sưởi gạch
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(fpX - fpW / 2, floorY - fpH, fpW, fpH);
+  ctx.strokeStyle = '#450a0a';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(fpX - fpW / 2, floorY - fpH, fpW, fpH);
+
+  // Bệ lò sưởi gỗ phía trên
+  ctx.fillStyle = '#5c2d16';
+  ctx.fillRect(fpX - fpW * 0.56, floorY - fpH - 12, fpW * 1.12, 16);
+
+  // Vòng nguyệt quế Noel & Dây đèn LED treo trên lò sưởi
+  const wreathY = floorY - fpH - 52;
+  ctx.strokeStyle = '#15803d';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.arc(fpX, wreathY, 24, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.arc(fpX, wreathY + 23, 5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Những chiếc tất Giáng Sinh treo trên bệ lò sưởi
+  const sockColors = ['#dc2626', '#16a34a', '#2563eb'];
+  [-fpW * 0.32, 0, fpW * 0.32].forEach((dx, idx) => {
+    const sx = fpX + dx;
+    const sy = floorY - fpH + 4;
+    ctx.fillStyle = sockColors[idx];
+    ctx.beginPath();
+    ctx.roundRect(sx - 9, sy, 18, 28, 5);
+    ctx.roundRect(sx - 9, sy + 20, 26, 12, 6);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(sx - 10, sy, 20, 7);
+  });
+
+  // Hốc lò sưởi & Ngọn lửa bập bùng
+  const holeW = fpW * 0.58;
+  const holeH = fpH * 0.52;
+  ctx.fillStyle = '#090504';
+  ctx.beginPath();
+  ctx.roundRect(fpX - holeW / 2, floorY - holeH, holeW, holeH, [35, 35, 0, 0]);
+  ctx.fill();
+
+  // Sinh hạt lửa bập bùng
+  if (Math.random() > 0.25) {
+    fireParticles.push({
+      x: fpX + (Math.random() - 0.5) * (holeW * 0.55),
+      y: floorY - 8,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: -(1.5 + Math.random() * 2.2),
+      r: 5 + Math.random() * 7,
+      life: 1
+    });
+  }
+  for (let i = fireParticles.length - 1; i >= 0; i--) {
+    const fp = fireParticles[i];
+    fp.x += fp.vx;
+    fp.y += fp.vy;
+    fp.r *= 0.96;
+    fp.life -= 0.032;
+    if (fp.life <= 0) {
+      fireParticles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = fp.life;
+    ctx.fillStyle = fp.life > 0.6 ? '#fef08a' : (fp.life > 0.3 ? '#f97316' : '#dc2626');
+    ctx.beginPath();
+    ctx.arc(fp.x, fp.y, fp.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 5. Cây thông Noel lấp lánh bên phải trong phòng khách
+  const inTreeX = W * 0.78;
+  const inTreeH = Math.min(310, H * 0.48);
+  const inTreeW = Math.min(125, W * 0.16);
+
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(inTreeX - 14, floorY - 26, 28, 30);
+
+  for (let tier = 0; tier < 4; tier++) {
+    const ty = floorY - 22 - tier * (inTreeH * 0.21);
+    const tw = inTreeW * (1 - tier * 0.2);
+    const th = inTreeH * 0.34;
+    ctx.fillStyle = tier % 2 === 0 ? '#065f46' : '#047857';
+    ctx.beginPath();
+    ctx.moveTo(inTreeX, ty - th);
+    ctx.lineTo(inTreeX - tw, ty);
+    ctx.lineTo(inTreeX + tw, ty);
+    ctx.closePath();
+    ctx.fill();
+
+    // Đèn LED nhấp nháy trên cây thông trong nhà
+    for (let l = -2; l <= 2; l++) {
+      const lx = inTreeX + l * (tw * 0.34);
+      const ly = ty - 8 - Math.abs(l) * 4;
+      const c = LED_PALETTE[(tier + l + 4 + Math.floor(time * 0.07)) % LED_PALETTE.length];
+      ctx.fillStyle = c;
+      ctx.shadowColor = c;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+
+  // Ngôi sao trên đỉnh cây thông trong nhà
+  ctx.fillStyle = '#fde047';
+  ctx.shadowColor = '#facc15';
+  ctx.shadowBlur = 18;
+  ctx.beginPath();
+  ctx.arc(inTreeX, floorY - inTreeH - 18, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // 6. Hộp quà đặc biệt của ông già Noel rơi từ lò sưởi xuống thảm!
+  if (indoorGift) {
+    if (indoorGift.y < indoorGift.targetY || indoorGift.vy < 0) {
+      indoorGift.vy += 0.35;
+      indoorGift.y += indoorGift.vy;
+      if (indoorGift.y >= indoorGift.targetY) {
+        indoorGift.y = indoorGift.targetY;
+        if (indoorGift.bounceCount < 2) {
+          indoorGift.vy = -5.5 / (indoorGift.bounceCount + 1);
+          indoorGift.bounceCount++;
+        } else {
+          indoorGift.vy = 0;
+        }
+      }
+    }
+
+    // Hào quang lấp lánh mời gọi mở thiệp quanh hộp quà
+    const pulse = 1 + 0.08 * Math.sin(time * 0.1);
+    const gx = indoorGift.x + 25;
+    const gy = indoorGift.y;
+
+    const giftAura = ctx.createRadialGradient(gx, gy - 24, 5, gx, gy - 24, 75 * pulse);
+    giftAura.addColorStop(0, 'rgba(253, 224, 71, 0.7)');
+    giftAura.addColorStop(0.5, 'rgba(255, 42, 95, 0.25)');
+    giftAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = giftAura;
+    ctx.beginPath();
+    ctx.arc(gx, gy - 24, 75 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(gx, gy);
+    ctx.scale(pulse, pulse);
+
+    // Bóng đổ dưới hộp quà trên thảm
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 34, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ánh sáng lấp lánh quanh hộp quà
+    ctx.shadowColor = '#fde047';
+    ctx.shadowBlur = 22;
+
+    // Thân hộp quà đỏ nhung sang trọng có ánh gradient
+    const giftBodyGrad = ctx.createLinearGradient(-28, -48, 28, 0);
+    giftBodyGrad.addColorStop(0, '#f43f5e');
+    giftBodyGrad.addColorStop(0.55, '#dc2626');
+    giftBodyGrad.addColorStop(1, '#7f1d1d');
+    ctx.fillStyle = giftBodyGrad;
+    ctx.beginPath();
+    ctx.roundRect(-28, -48, 56, 48, 5);
+    ctx.fill();
+
+    // Viền vàng tinh tế quanh thân hộp
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(-27.5, -47.5, 55, 47);
+
+    // Nắp hộp dày dặn, bóng đẹp
+    const lidGrad = ctx.createLinearGradient(-32, -58, 32, -46);
+    lidGrad.addColorStop(0, '#fb7185');
+    lidGrad.addColorStop(0.5, '#e11d48');
+    lidGrad.addColorStop(1, '#881337');
+    ctx.fillStyle = lidGrad;
+    ctx.beginPath();
+    ctx.roundRect(-32, -58, 64, 12, 4);
+    ctx.fill();
+
+    // Dải ruy băng vàng kim lấp lánh
+    const goldRibbon = ctx.createLinearGradient(-6, -58, 6, 0);
+    goldRibbon.addColorStop(0, '#fef9c3');
+    goldRibbon.addColorStop(0.5, '#facc15');
+    goldRibbon.addColorStop(1, '#ca8a04');
+    ctx.fillStyle = goldRibbon;
+    ctx.fillRect(-5.5, -58, 11, 58);
+    ctx.fillRect(-28, -28, 56, 9);
+
+    // Nơ lụa vàng kim nhiều lớp & hai dải ruy băng rủ xuống
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-2, -62);
+    ctx.quadraticCurveTo(-13, -72, -19, -63);
+    ctx.moveTo(2, -62);
+    ctx.quadraticCurveTo(13, -72, 19, -63);
+    ctx.stroke();
+
+    ctx.fillStyle = goldRibbon;
+    ctx.beginPath();
+    ctx.ellipse(-11, -64, 11, 6.5, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(11, -64, 11, 6.5, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tâm nơ vàng sáng
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(0, -63.5, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Chỉ mở thiệp khi người dùng chủ động nhấn/chạm vào hộp quà sau khi đã vào trong nhà
+  }
+}
+
+function drawSnowflakes() {
+  snowflakes.forEach(s => {
+    s.y += s.vy;
+    s.swing += s.swingSpeed;
+    s.x += s.vx + Math.sin(s.swing) * 0.45;
+
+    if (s.y > H + 10) {
+      s.y = -10;
+      s.x = Math.random() * W;
+    }
+    if (s.x > W + 10) s.x = -10;
+    if (s.x < -10) s.x = W + 10;
+
+    ctx.save();
+    ctx.globalAlpha = s.alpha;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#e0f2fe';
+
+    if (s.isCrystal) {
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.swing * 0.5);
+      ctx.lineWidth = 1.1;
+      for (let k = 0; k < 3; k++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(-s.r * 1.5, 0);
+        ctx.lineTo(s.r * 1.5, 0);
+        ctx.stroke();
+      }
+    } else {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+}
+
+// ==================== PHÁO HOA LED, BỤI CHUỘT & LỜI CHÚC BAY LÊN ====================
+function launchFirework(tx, ty) {
+  const colors = ['#ff2a5f', '#fde047', '#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
+  const mainColor = colors[Math.floor(Math.random() * colors.length)];
+  const secondColor = colors[Math.floor(Math.random() * colors.length)];
+  const count = 60;
+
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.1;
+    const speed = Math.random() * 4.6 + 1.8;
+    fireworks.push({
+      x: tx, y: ty,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      decay: Math.random() * 0.015 + 0.012,
+      color: i % 2 === 0 ? mainColor : secondColor,
+      size: Math.random() * 2.5 + 1.5
+    });
+  }
+}
+
+function updateAndDrawFireworksAndParticles() {
+  if (sceneMode === 'outdoor' && buildProgress >= 1 && Math.random() < 0.014) {
+    launchFirework(W * (0.25 + Math.random() * 0.55), H * (0.14 + Math.random() * 0.25));
+  }
+
+  for (let i = fireworks.length - 1; i >= 0; i--) {
+    const p = fireworks[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.045;
+    p.vx *= 0.985;
+    p.vy *= 0.985;
+    p.life -= p.decay;
+
+    if (p.life <= 0) {
+      fireworks.splice(i, 1);
+      continue;
+    }
+
+    ctx.save();
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  for (let i = mouseSparks.length - 1; i >= 0; i--) {
+    const sp = mouseSparks[i];
+    sp.x += sp.vx;
+    sp.y += sp.vy;
+    sp.life -= 0.028;
+    if (sp.life <= 0) {
+      mouseSparks.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = sp.life;
+    ctx.fillStyle = sp.color;
+    ctx.shadowColor = sp.color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, sp.life * 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  for (let i = floatingWishes.length - 1; i >= 0; i--) {
+    const fw = floatingWishes[i];
+    fw.y -= 1.1;
+    fw.life -= 0.014;
+    if (fw.life <= 0) {
+      floatingWishes.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = fw.life;
+    ctx.font = 'bold 16px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fef08a';
+    ctx.shadowColor = '#f59e0b';
+    ctx.shadowBlur = 12;
+    ctx.fillText('✨ ' + fw.text + ' ✨', fw.x, fw.y);
+    ctx.restore();
+  }
+}
+
+// ==================== SỰ KIỆN TƯƠNG TÁC (NHẤN CHUỘT MÁY TÍNH / CHẠM TAY ĐIỆN THOẠI) ====================
+const modal = document.getElementById('greetingModal');
+const closeModal = document.getElementById('closeModal');
+const replayBtn = document.getElementById('replayBtn');
+const transitionVeil = document.getElementById('transitionVeil');
+
+function openGreetingCard() {
+  modal.classList.add('active');
+}
+
+closeModal.addEventListener('click', (e) => {
+  e.stopPropagation();
+  modal.classList.remove('active');
+});
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) {
+    modal.classList.remove('active');
+  }
+});
+
+replayBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  modal.classList.remove('active');
+  transitionVeil.classList.remove('active');
+  sceneMode = 'outdoor';
+  buildProgress = 0;
+  zoomProgress = 0;
+  modalAutoOpened = false;
+  document.getElementById('subBanner').textContent = '✨ ĐÊM GIÁNG SINH AN LÀNH ✨';
+  initScene();
+  launchFirework(W * 0.5, H * 0.25);
+});
+
+// Hiệu ứng bụi phép thuật khi di chuột hoặc vuốt ngón tay trên điện thoại
+function spawnTrailAt(x, y) {
+  for (let i = 0; i < 2; i++) {
+    mouseSparks.push({
+      x: x + (Math.random() - 0.5) * 8,
+      y: y + (Math.random() - 0.5) * 8,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: (Math.random() - 0.5) * 1.4 - 0.4,
+      life: 1,
+      color: LED_PALETTE[Math.floor(Math.random() * LED_PALETTE.length)]
+    });
+  }
+}
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  spawnTrailAt(e.clientX - rect.left, e.clientY - rect.top);
+});
+
+canvas.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 0) {
+    const rect = canvas.getBoundingClientRect();
+    spawnTrailAt(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+  }
+}, { passive: true });
+
+// Xử lý nhấn chuột (máy tính) hoặc chạm tay (điện thoại) lên canvas
+function handleCanvasInteract(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const cx = clientX - rect.left;
+  const cy = clientY - rect.top;
+
+  // Khi còn ở ngoài trời hoặc đang chuyển cảnh: chỉ bắn pháo hoa & lời chúc bay lên, KHÔNG mở thiệp
+  if (sceneMode !== 'indoor') {
+    launchFirework(cx, cy);
+    floatingWishes.push({
+      x: cx,
+      y: cy - 10,
+      text: FLOATING_WORDS[Math.floor(Math.random() * FLOATING_WORDS.length)],
+      life: 1
+    });
+    return;
+  }
+
+  // Khi đã ở bên trong nhà: chỉ mở thiệp khi nhấn trúng hộp quà
+  let clickedGift = false;
+  if (indoorGift) {
+    const gx = indoorGift.x + 25;
+    const gy = indoorGift.y - 30;
+    const dx = Math.abs(cx - gx);
+    const dy = Math.abs(cy - gy);
+    if (dx <= 52 && dy <= 52) {
+      clickedGift = true;
+    }
+  }
+
+  if (clickedGift) {
+    launchFirework(cx, cy);
+    openGreetingCard();
+  } else {
+    launchFirework(cx, cy);
+    floatingWishes.push({
+      x: cx,
+      y: cy - 10,
+      text: FLOATING_WORDS[Math.floor(Math.random() * FLOATING_WORDS.length)],
+      life: 1
+    });
+  }
+}
+
+canvas.addEventListener('click', (e) => {
+  handleCanvasInteract(e.clientX, e.clientY);
+});
+
+// ==================== VÒNG LẶP ANIMATION CHÍNH ====================
+function animate() {
+  time++;
+  ctx.clearRect(0, 0, W, H);
+
+  if (sceneMode === 'outdoor' || sceneMode === 'zooming') {
+    ctx.save();
+
+    // Nếu đang ở trạng thái chuyển cảnh chui vào ống khói -> Phóng to mượt mà hướng tới miệng ống khói ngôi nhà!
+    if (sceneMode === 'zooming') {
+      zoomProgress += 0.025;
+      const targetHouse = getTargetHouse();
+      const targetX = targetHouse.x + targetHouse.chimneyOffsetX;
+      const targetY = targetHouse.chimneyTopY;
+
+      const ease = zoomProgress * zoomProgress * (3 - 2 * zoomProgress);
+      const scale = 1 + ease * 4.5;
+
+      ctx.translate(W * 0.5, H * 0.5);
+      ctx.scale(scale, scale);
+      ctx.translate(
+        -(W * 0.5 + (targetX - W * 0.5) * ease),
+        -(H * 0.5 + (targetY - H * 0.5) * ease)
+      );
+
+      if (zoomProgress > 0.55) {
+        transitionVeil.classList.add('active');
+      }
+      if (zoomProgress >= 1) {
+        enterIndoorScene();
+        setTimeout(() => {
+          transitionVeil.classList.remove('active');
+        }, 120);
+      }
+    }
+
+    drawSkyAuroraAndShootingStars();
+    drawSantaAndChimneyDrop();
+    drawGroundAndRipples();
+
+    pineTrees.forEach(drawSidePineTree);
+    drawHouses();
+    drawLampPosts();
+
+    drawGifts();
+    drawSnowman();
+    drawMainLedChristmasTree();
+
+    updateAndDrawFireworksAndParticles();
+    drawSnowflakes();
+
+    ctx.restore();
+  } else if (sceneMode === 'indoor') {
+    drawIndoorChristmasRoom();
+    updateAndDrawFireworksAndParticles();
+  }
+
+  if (sceneMode === 'indoor' && indoorGift) {
+    canvas.style.cursor = 'pointer';
+  } else {
+    canvas.style.cursor = 'default';
+  }
+
+  requestAnimationFrame(animate);
+}
+
+initScene();
+animate();
+</script>
+</body>
+</html>
